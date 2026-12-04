@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from .schemas import DocsModel, Period, PricingRow, QualifierKind
+from .schemas import GoModel, ModelRecord, Period, PricingRow, QualifierKind
 
 TOKENS_PER_MILLION = 1_000_000
 LIMIT_WINDOWS = {"5h": 0.20, "week": 0.50, "month": 1.00}
@@ -28,7 +28,7 @@ class TaskProfile:
         return replace(self, output_tokens=round(self.output_tokens * factor))
 
     @classmethod
-    def from_model(cls, model: DocsModel) -> TaskProfile | None:
+    def from_model(cls, model: GoModel | ModelRecord) -> TaskProfile | None:
         if model.token_profile is None:
             return None
         profile = model.token_profile
@@ -67,7 +67,7 @@ def requests_per_window(row: PricingRow, profile: TaskProfile) -> dict[str, floa
     return {window: monthly * share for window, share in LIMIT_WINDOWS.items()}
 
 
-def default_row(model: DocsModel) -> PricingRow | None:
+def default_row(model: GoModel | ModelRecord) -> PricingRow | None:
     """Choose the representative tier for headline numbers.
 
     Preference order: off-peak over peak, and the lowest context tier over

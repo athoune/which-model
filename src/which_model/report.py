@@ -160,7 +160,7 @@ STAR_LEGEND = "★  Pareto frontier: no other model is both cheaper AND better s
 
 BUDGET_LEGEND = (
     ("Model", "model name; a ★ prefix marks the Pareto frontier (see above)"),
-    ("Allow", "monthly included usage for that model, in dollars: $15, $30, $60 or unlimited"),
+    ("Allow", "monthly included usage for that model, in dollars, or unlimited"),
     ("$/M", "token price per million tokens, input / output"),
     ("Verb", "verbosity index: 100 = median output length across models"),
     ("¢/task", "cost of ONE task, counted in allowance cents — not money you pay"),
@@ -499,8 +499,8 @@ def _benchmark_summary(catalog: Catalog, benchmarks: dict[str, BenchmarkRecord],
 
 def provenance_panel(catalog: Catalog, benchmarks: dict[str, BenchmarkRecord], pending: int) -> Panel:
     lines = [
-        f"docs {catalog.refs.get('docs_url', '?')}",
-        f"  sha256 {catalog.refs.get('docs_sha256', '?')[:16]}…  built {catalog.refs.get('built_at', '?')}",
+        f"catalog {catalog.refs.get('catalog_url', '?')}",
+        f"  sha256 {catalog.refs.get('catalog_sha256', '?')[:16]}…  built {catalog.refs.get('built_at', '?')}",
         _benchmark_summary(catalog, benchmarks, pending),
     ]
     if catalog.served_undocumented:
@@ -510,13 +510,13 @@ def provenance_panel(catalog: Catalog, benchmarks: dict[str, BenchmarkRecord], p
         )
     if catalog.modeled_undocumented:
         lines.append(
-            f"[yellow]in models.dev but not in docs ({len(catalog.modeled_undocumented)}):[/] "
+            f"[yellow]in models.dev but not in the catalog ({len(catalog.modeled_undocumented)}):[/] "
             + ", ".join(catalog.modeled_undocumented)
         )
-    if catalog.docs_missing_from_models_dev:
+    if catalog.catalog_missing_from_models_dev:
         lines.append(
-            f"[yellow]in docs but not models.dev ({len(catalog.docs_missing_from_models_dev)}):[/] "
-            + ", ".join(catalog.docs_missing_from_models_dev)
+            f"[yellow]in the catalog but not models.dev ({len(catalog.catalog_missing_from_models_dev)}):[/] "
+            + ", ".join(catalog.catalog_missing_from_models_dev)
         )
     issues = [f"{r.name}: {'; '.join(r.issues)}" for r in catalog.models if r.issues]
     if issues:

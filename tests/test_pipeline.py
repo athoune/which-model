@@ -8,6 +8,7 @@ set of agent requests.
 from __future__ import annotations
 
 import json
+import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -15,8 +16,14 @@ import httpx
 
 from which_model import pipeline
 from which_model.fetch import Fetched
+from which_model.sources import go_catalog
 
-FIXTURE = Path(__file__).parent / "fixtures" / "go.mdx"
+FIXTURE = Path(__file__).parent / "fixtures" / "go-models.json"
+ROOT = Path(__file__).resolve().parent.parent
+PROFILES = ROOT / "data" / "token-profiles.json"
+
+CATALOG_JSON = FIXTURE.read_text()
+CHAT_IDS = [model.model_id for model in go_catalog.load(CATALOG_JSON).models]
 
 DEV_JSON = json.dumps(
     {
@@ -40,7 +47,7 @@ DEV_JSON = json.dumps(
 ZEN_JSON = json.dumps(
     {
         "object": "list",
-        "data": [{"id": "glm-5.3-flash"}, {"id": "kimi-k3"}, {"id": "legacy-model"}],
+        "data": [*({"id": model_id} for model_id in CHAT_IDS), {"id": "legacy-model"}],
     }
 )
 
@@ -76,8 +83,8 @@ class FakeFetcher:
         headers: dict | None = None,
         allow_stale: bool = True,
     ) -> Fetched:
-        if "go.mdx" in url:
-            text = FIXTURE.read_text()
+        if "inference/go/v1/models" in url:
+            text = CATALOG_JSON
         elif "models.dev" in url:
             text = DEV_JSON
         elif "artificialanalysis" in url:
@@ -101,10 +108,10 @@ def test_refresh_without_aa_key_resolves_nothing_and_asks_an_agent(monkeypatch, 
     # keeps passing the day after this test was written.
     snapshot = pipeline.refresh(tmp_path, now=datetime(2026, 9, 25, tzinfo=UTC))
 
-    assert len(snapshot.catalog.models) == 33
+    assert len(snapshot.catalog.models) == len(CHAT_IDS)
     assert snapshot.benchmarks == {}
     assert snapshot.aa_available is False
-    assert len(snapshot.requests) == 33
+    assert len(snapshot.requests) == len(CHAT_IDS)
 
     assert (tmp_path / "data" / "catalog.json").exists()
     assert (tmp_path / "data" / "agent-requests").is_dir()
@@ -126,8 +133,22 @@ def test_refresh_with_aa_key_resolves_scores_and_shrinks_the_queue(monkeypatch, 
 
     assert snapshot.aa_available is True
     assert snapshot.benchmarks["GLM-5.3-Flash"].scores["coding"] == 50.0
-    assert len(snapshot.requests) == 32
+    assert len(snapshot.requests) == len(CHAT_IDS) - 1
     assert all(request.model_name != "GLM-5.3-Flash" for request in snapshot.requests)
+
+
+def test_refresh_applies_the_committed_token_profiles(monkeypatch, tmp_path):
+    monkeypatch.setattr(pipeline, "Fetcher", FakeFetcher)
+    monkeypatch.delenv("AA_API_KEY", raising=False)
+    (tmp_path / "data").mkdir()
+    shutil.copy(PROFILES, tmp_path / "data" / "token-profiles.json")
+
+    snapshot = pipeline.refresh(tmp_path, now=datetime(2026, 9, 25, tzinfo=UTC))
+
+    flash = next(r for r in snapshot.catalog.models if r.model_id == "deepseek-v4.1-flash")
+    assert flash.token_profile is not None
+    assert flash.token_profile.output_tokens == 310
+    assert flash.profile_source.startswith("token-profiles")
 
 
 def test_stale_cache_warning_is_surfaced(monkeypatch, tmp_path):
@@ -141,8 +162,18 @@ def test_stale_cache_warning_is_surfaced(monkeypatch, tmp_path):
     monkeypatch.delenv("AA_API_KEY", raising=False)
 
     snapshot = pipeline.refresh(tmp_path)
-    assert len(snapshot.warnings) == 3
-    assert all("stale" in warning for warning in snapshot.warnings)
+    stale = [warning for warning in snapshot.warnings if "stale" in warning]
+    assert len(stale) == 3
+
+
+def test_missing_token_profiles_are_reported_not_invented(monkeypatch, tmp_path):
+    monkeypatch.setattr(pipeline, "Fetcher", FakeFetcher)
+    monkeypatch.delenv("AA_API_KEY", raising=False)
+
+    snapshot = pipeline.refresh(tmp_path)
+
+    assert any("no published token profile" in warning for warning in snapshot.warnings)
+    assert all(record.token_profile is None for record in snapshot.catalog.models)
 
 
 def test_aa_http_error_does_not_kill_refresh(monkeypatch, tmp_path):
@@ -159,31 +190,4 @@ def test_aa_http_error_does_not_kill_refresh(monkeypatch, tmp_path):
 
     assert snapshot.aa_available is False
     assert any("Artificial Analysis fetch failed" in warning for warning in snapshot.warnings)
-    assert len(snapshot.catalog.models) == 33
-
-
-def test_moved_docs_url_falls_back_to_the_next_candidate(monkeypatch, tmp_path):
-    """A 404 on the current docs path must not brick ``refresh``.
-
-    The upstream file already moved once; the fallback keeps the pipeline
-    alive and the resolved URL is recorded so provenance stays honest.
-    """
-
-    class MovedDocsFetcher(FakeFetcher):
-        def get(self, url, *, force=False, headers=None, allow_stale=True):
-            if url == pipeline.DOCS_URL:
-                raise httpx.HTTPStatusError(
-                    "404 Not Found",
-                    request=httpx.Request("GET", url),
-                    response=httpx.Response(404),
-                )
-            return super().get(url, force=force, headers=headers, allow_stale=allow_stale)
-
-    monkeypatch.setattr(pipeline, "Fetcher", MovedDocsFetcher)
-    monkeypatch.delenv("AA_API_KEY", raising=False)
-
-    snapshot = pipeline.refresh(tmp_path, now=datetime(2026, 9, 25, tzinfo=UTC))
-
-    assert len(snapshot.catalog.models) == 33
-    assert snapshot.catalog.refs["docs_url"] == pipeline.DOCS_URL_FALLBACKS[0]
-    assert any("docs source moved" in warning for warning in snapshot.warnings)
+    assert len(snapshot.catalog.models) == len(CHAT_IDS)

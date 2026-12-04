@@ -1,4 +1,4 @@
-"""Shared fixtures: the pinned docs fixture and a catalog built from it."""
+"""Shared fixtures: the pinned Go catalog and a catalog built from it."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ import pytest
 
 from which_model import pipeline
 from which_model.catalog import build_catalog
-from which_model.docs import parse_go_docs
-from which_model.schemas import BenchmarkRecord, Catalog
+from which_model.schemas import BenchmarkRecord, Catalog, GoCatalog
+from which_model.sources import go_catalog
 from which_model.sources.models_dev import ProviderModel
 
-FIXTURE = Path(__file__).parent / "fixtures" / "go.mdx"
+FIXTURE = Path(__file__).parent / "fixtures" / "go-models.json"
 ROOT = Path(__file__).resolve().parent.parent
 
 # A real `which-model refresh` output, kept in the repository because `data/`
@@ -23,14 +23,14 @@ PINNED_DATA = Path(__file__).parent / "fixtures"
 
 
 @pytest.fixture(scope="session")
-def docs():
-    return parse_go_docs(FIXTURE.read_text(), source_url="fixture", source_ref="1d6c3c0")
+def go_models() -> GoCatalog:
+    return go_catalog.load(FIXTURE.read_text(), source_url="fixture", source_ref="2026-12-04")
 
 
 @pytest.fixture
-def docs_catalog(docs):
+def built_catalog(go_models):
     dev = {"glm-5.3-flash": ProviderModel(id="glm-5.3-flash", name="GLM-5.3-Flash", context=200_000)}
-    return build_catalog(docs, dev, ["glm-5.3-flash"])
+    return build_catalog(go_models, dev, ["glm-5.3-flash"])
 
 
 @pytest.fixture(scope="session")

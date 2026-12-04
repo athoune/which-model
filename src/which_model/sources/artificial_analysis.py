@@ -3,7 +3,7 @@
 Requires an API key in ``AA_API_KEY``. The free tier exposes headline
 indices and input/output pricing; per-model *token counts* (the independent
 verbosity measure) are Pro-only, which is why the dashboard gets verbosity
-from the Go docs instead and only takes **scores** from here.
+from the committed token profiles instead and only takes **scores** from here.
 
 No key, no data: in that case the pipeline falls back to the curated seed
 and eventually to the agent queue. Nothing is ever invented.

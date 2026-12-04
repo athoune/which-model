@@ -54,7 +54,7 @@ def build_requests(
                     model_id=record.model_id,
                     kind="pricing",
                     missing=["input_usd", "output_usd", "cache_read_usd", "monthly_limit"],
-                    hints=["Add the row to the Go pricing table in the docs source"],
+                    hints=["The Go model list published no prices for this model"],
                 )
             )
             continue
@@ -208,7 +208,7 @@ def render_worklist(requests: list[AgentRequest]) -> str:
             "",
             "## Gaps that an override cannot fix",
             "",
-            "These need a change to the tooling or the docs source, not a JSON",
+            "These need a change to the tooling or the catalog source, not a JSON",
             "file. Report them; do not try to encode them as overrides.",
             "",
         ]

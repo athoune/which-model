@@ -6,43 +6,43 @@ from which_model import agent
 from which_model.schemas import BenchmarkRecord, RequestKind
 
 
-def test_requests_only_for_unresolved_models(docs_catalog):
+def test_requests_only_for_unresolved_models(built_catalog):
     resolved = {
         "GLM-5.3-Flash": BenchmarkRecord(
             model_name="GLM-5.3-Flash",
             scores={"coding": 42.0, "agentic": 30.0, "intelligence": 25.0},
         )
     }
-    requests = agent.build_requests(docs_catalog, resolved)
+    requests = agent.build_requests(built_catalog, resolved)
     names = {request.model_name for request in requests}
     assert "GLM-5.3-Flash" not in names
     assert "Kimi K3" in names
     assert all(request.kind == "benchmark" for request in requests)
 
 
-def test_partial_scores_only_request_the_missing_keys(docs_catalog):
+def test_partial_scores_only_request_the_missing_keys(built_catalog):
     """A model covered for one metric only is still worth requesting."""
     resolved = {"GLM-5.3-Flash": BenchmarkRecord(model_name="GLM-5.3-Flash", scores={"intelligence": 40.0})}
-    requests = agent.build_requests(docs_catalog, resolved)
+    requests = agent.build_requests(built_catalog, resolved)
     partial = next(request for request in requests if request.model_name == "GLM-5.3-Flash")
     assert partial.missing == ["coding", "agentic"]
 
 
-def test_not_found_models_are_not_requested_again(docs_catalog):
+def test_not_found_models_are_not_requested_again(built_catalog):
     resolved = {"GLM-5.3-Flash": BenchmarkRecord(model_name="GLM-5.3-Flash", scores={}, source="not_found")}
-    names = {request.model_name for request in agent.build_requests(docs_catalog, resolved)}
+    names = {request.model_name for request in agent.build_requests(built_catalog, resolved)}
     assert "GLM-5.3-Flash" not in names
 
 
-def test_request_markdown_points_at_the_override_file(docs_catalog):
-    requests = agent.build_requests(docs_catalog, {})
+def test_request_markdown_points_at_the_override_file(built_catalog):
+    requests = agent.build_requests(built_catalog, {})
     markdown = agent.render_request(requests[0])
     assert "data/overrides/" in markdown
     assert "not_found" in markdown
 
 
-def test_worklist_is_self_contained(docs_catalog):
-    requests = agent.build_requests(docs_catalog, {})
+def test_worklist_is_self_contained(built_catalog):
+    requests = agent.build_requests(built_catalog, {})
     worklist = agent.render_worklist(requests)
 
     # Mission, format, hard rules and verification must all be present, so an
@@ -60,14 +60,14 @@ def test_worklist_is_self_contained(docs_catalog):
     assert f"**Pending: {len(requests)} model(s).**" in worklist
 
 
-def test_write_requests_writes_and_keeps_the_worklist(docs_catalog, tmp_path):
-    requests = agent.build_requests(docs_catalog, {})
+def test_write_requests_writes_and_keeps_the_worklist(built_catalog, tmp_path):
+    requests = agent.build_requests(built_catalog, {})
     agent.write_requests(requests, tmp_path)
     worklist = tmp_path / agent.WORKLIST_NAME
     assert worklist.exists()
 
     # Re-running must not prune the work list as if it were a stale request.
-    agent.write_requests(agent.build_requests(docs_catalog, {"GLM-5.3-Flash": _record()}), tmp_path)
+    agent.write_requests(agent.build_requests(built_catalog, {"GLM-5.3-Flash": _record()}), tmp_path)
     assert worklist.exists()
 
 
@@ -77,8 +77,8 @@ def _record():
     return BenchmarkRecord(model_name="GLM-5.3-Flash", scores={"coding": 1.0})
 
 
-def test_write_requests_prunes_stale_files(docs_catalog, tmp_path):
-    requests = agent.build_requests(docs_catalog, {})
+def test_write_requests_prunes_stale_files(built_catalog, tmp_path):
+    requests = agent.build_requests(built_catalog, {})
     written = agent.write_requests(requests, tmp_path)
     assert len(written) == len(requests)
 
@@ -91,7 +91,7 @@ def test_write_requests_prunes_stale_files(docs_catalog, tmp_path):
 def test_pricing_request_when_a_model_has_no_rows():
     from which_model.schemas import Catalog, ModelRecord
 
-    catalog = Catalog(models=[ModelRecord(name="Mystery", in_docs=False)])
+    catalog = Catalog(models=[ModelRecord(name="Mystery", in_catalog=False)])
     requests = agent.build_requests(catalog, {})
     assert len(requests) == 1
     assert requests[0].kind == "pricing"

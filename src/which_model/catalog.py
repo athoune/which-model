@@ -2,7 +2,8 @@
 
 No source is complete on its own:
 
-* the docs carry prices and allowances but may lag the service;
+* the Go model list carries prices, allowances and most capabilities, but no
+  per-request token profile;
 * models.dev carries capabilities but no allowances and no benchmarks;
 * the zen endpoint is authoritative for what is served but has no metadata.
 
@@ -14,22 +15,22 @@ from __future__ import annotations
 
 import re
 
-from .schemas import Catalog, DocsModel, GoDocs, ModelRecord, PricingRow, RequestsEstimate
+from .schemas import Catalog, GoCatalog, GoModel, ModelRecord, PricingRow
 from .sources.models_dev import ProviderModel
 
 _SLUG_DOTS = re.compile(r"[^a-z0-9.]+")
 
-# Relative tolerance when comparing models.dev prices with the docs tiers.
+# Relative tolerance when comparing models.dev prices with the catalog tiers.
 _PRICE_TOLERANCE = 0.005
 
 
 def slugify(name: str) -> str:
-    """Best-effort model name to model id, used only when the docs are silent."""
+    """Best-effort model name to model id, used only when the catalog has no id."""
     return _SLUG_DOTS.sub("-", name.strip().lower()).strip("-")
 
 
 def build_catalog(
-    docs: GoDocs,
+    go: GoCatalog,
     dev_models: dict[str, ProviderModel],
     served: list[str],
     *,
@@ -39,9 +40,9 @@ def build_catalog(
     records: list[ModelRecord] = []
     matched_dev_ids: set[str] = set()
 
-    for doc_model in docs.models:
-        record = _from_docs(doc_model)
-        dev = _find_dev(doc_model, dev_models)
+    for model in go.models:
+        record = _from_catalog(model)
+        dev = _find_dev(model, dev_models)
         if dev is not None:
             matched_dev_ids.add(dev.id)
             record.model_id = record.model_id or dev.id
@@ -54,7 +55,7 @@ def build_catalog(
             record.modalities_input = dev.modalities_input
             record.release_date = dev.release_date
             if record.model_id and dev.id != record.model_id:
-                record.issues.append(f"docs id {record.model_id!r} != models.dev id {dev.id!r}")
+                record.issues.append(f"catalog id {record.model_id!r} != models.dev id {dev.id!r}")
             disagreement = _dev_cost_disagreement(record, dev)
             if disagreement:
                 record.issues.append(disagreement)
@@ -72,18 +73,18 @@ def build_catalog(
 
     served_undocumented = sorted(served_set - {r.model_id for r in records if r.model_id})
     modeled_undocumented = sorted(set(dev_models) - matched_dev_ids)
-    docs_missing = sorted(r.name for r in records if not r.in_models_dev)
+    missing_from_models_dev = sorted(r.name for r in records if not r.in_models_dev)
 
     return Catalog(
         refs=refs or {},
         models=records,
         served_undocumented=served_undocumented,
         modeled_undocumented=modeled_undocumented,
-        docs_missing_from_models_dev=docs_missing,
+        catalog_missing_from_models_dev=missing_from_models_dev,
     )
 
 
-def _from_docs(model: DocsModel) -> ModelRecord:
+def _from_catalog(model: GoModel) -> ModelRecord:
     return ModelRecord(
         name=model.name,
         model_id=model.model_id,
@@ -91,19 +92,18 @@ def _from_docs(model: DocsModel) -> ModelRecord:
         rows=model.rows,
         token_profile=model.token_profile,
         profile_source=model.profile_source,
-        published_requests=model.requests,
         listed=model.listed,
         privacy_training=model.privacy_training,
         privacy_retention=model.privacy_retention,
-        in_docs=True,
+        in_catalog=True,
     )
 
 
 def _dev_cost_disagreement(record: ModelRecord, dev: ProviderModel) -> str | None:
-    """Report when models.dev prices match no documented tier.
+    """Report when models.dev prices match no published tier.
 
-    models.dev collapses the docs' tiers into a single rate, so a mismatch on
-    one tier is expected. We only flag it when *no* tier matches, which means
+    models.dev collapses the catalog's tiers into a single rate, so a mismatch
+    on one tier is expected. We only flag it when *no* tier matches, which means
     the two sources genuinely disagree rather than describing different tiers.
     """
     published = {
@@ -126,10 +126,10 @@ def _dev_cost_disagreement(record: ModelRecord, dev: ProviderModel) -> str | Non
         return None
 
     described = ", ".join(f"{name} {value:g}" for name, (value, _) in present.items())
-    return f"models.dev prices match no documented tier ({described})"
+    return f"models.dev prices match no published tier ({described})"
 
 
-def _find_dev(model: DocsModel, dev_models: dict[str, ProviderModel]) -> ProviderModel | None:
+def _find_dev(model: GoModel, dev_models: dict[str, ProviderModel]) -> ProviderModel | None:
     if model.model_id and model.model_id in dev_models:
         return dev_models[model.model_id]
     slug = slugify(model.name)
@@ -138,7 +138,3 @@ def _find_dev(model: DocsModel, dev_models: dict[str, ProviderModel]) -> Provide
 
 def _is_free(record: ModelRecord) -> bool:
     return bool(record.rows) and all(row.free for row in record.rows)
-
-
-def empty_requests() -> RequestsEstimate:
-    return RequestsEstimate()

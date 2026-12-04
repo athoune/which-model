@@ -1,6 +1,6 @@
 """Pydantic schemas shared across sources and the dashboard.
 
-The normalised catalog is deliberately *lossless* about the docs' tiers:
+The normalised catalog is deliberately *lossless* about the published tiers:
 Go rows can be split by context window or by peak/off-peak, and a naive
 "one price per model" model would silently pick the wrong one.
 """
@@ -79,38 +79,29 @@ class PricingRow(BaseModel):
     limit: Limit = Field(default_factory=Limit)
 
 
-class RequestsEstimate(BaseModel):
-    """The docs' own 'estimated requests' figure, used as a golden check."""
+class GoModel(BaseModel):
+    """One model from the Go catalog, before reconciliation."""
 
-    per_5h: int | None = None
-    per_week: int | None = None
-    per_month: int | None = None
-    per_5h_previous: int | None = None
-    per_week_previous: int | None = None
-    per_month_previous: int | None = None
-    unlimited: bool = False
-
-
-class DocsModel(BaseModel):
     name: str
     model_id: str | None = None
     endpoint: str | None = None
     rows: list[PricingRow] = Field(default_factory=list)
     token_profile: TokenProfile | None = None
     profile_source: str | None = None
-    requests: RequestsEstimate | None = None
     listed: bool = False
     privacy_training: str | None = None
     privacy_retention: str | None = None
 
 
-class GoDocs(BaseModel):
+class GoCatalog(BaseModel):
+    """The Go offer as published by the model list endpoint."""
+
     fetched_at: datetime = Field(default_factory=utcnow)
     source_url: str
     source_ref: str | None = None
-    models: list[DocsModel] = Field(default_factory=list)
+    models: list[GoModel] = Field(default_factory=list)
 
-    def by_name(self) -> dict[str, DocsModel]:
+    def by_name(self) -> dict[str, GoModel]:
         return {model.name: model for model in self.models}
 
 
@@ -124,7 +115,6 @@ class ModelRecord(BaseModel):
     rows: list[PricingRow] = Field(default_factory=list)
     token_profile: TokenProfile | None = None
     profile_source: str | None = None
-    published_requests: RequestsEstimate | None = None
     listed: bool = False
     privacy_training: str | None = None
     privacy_retention: str | None = None
@@ -137,7 +127,7 @@ class ModelRecord(BaseModel):
     modalities_input: list[str] = Field(default_factory=list)
     release_date: str | None = None
 
-    in_docs: bool = False
+    in_catalog: bool = False
     in_models_dev: bool = False
     served: bool = False
     issues: list[str] = Field(default_factory=list)
@@ -149,7 +139,7 @@ class Catalog(BaseModel):
     models: list[ModelRecord] = Field(default_factory=list)
     served_undocumented: list[str] = Field(default_factory=list)
     modeled_undocumented: list[str] = Field(default_factory=list)
-    docs_missing_from_models_dev: list[str] = Field(default_factory=list)
+    catalog_missing_from_models_dev: list[str] = Field(default_factory=list)
 
 
 class BenchmarkRecord(BaseModel):

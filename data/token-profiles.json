@@ -1,0 +1,116 @@
+{
+  "as_of": "2026-11-06",
+  "note": "OpenCode published these per-request token shapes (input, cached, output) in the estimated-requests table of go.mdx. The site V2 rewrite removed that table and the public model list has no equivalent, so the last published values are carried here by model id. Models without an entry show '-' in the budget columns: no profile is inferred from a sibling model.",
+  "profiles": {
+    "claude-haiku-5-5": {
+      "input_tokens": 1100,
+      "cached_tokens": 55000,
+      "output_tokens": 240
+    },
+    "deepseek-v4-pro": {
+      "input_tokens": 750,
+      "cached_tokens": 82000,
+      "output_tokens": 290
+    },
+    "deepseek-v4.1-flash": {
+      "input_tokens": 410,
+      "cached_tokens": 71300,
+      "output_tokens": 310
+    },
+    "glm-5.3": {
+      "input_tokens": 700,
+      "cached_tokens": 52000,
+      "output_tokens": 150
+    },
+    "glm-5.3-flash": {
+      "input_tokens": 1000,
+      "cached_tokens": 55000,
+      "output_tokens": 200
+    },
+    "gpt-5.6-luna": {
+      "input_tokens": 1000,
+      "cached_tokens": 50000,
+      "output_tokens": 220
+    },
+    "gpt-6-luna": {
+      "input_tokens": 1000,
+      "cached_tokens": 50000,
+      "output_tokens": 220
+    },
+    "grok-4.7": {
+      "input_tokens": 390,
+      "cached_tokens": 32500,
+      "output_tokens": 120
+    },
+    "hy3": {
+      "input_tokens": 830,
+      "cached_tokens": 71500,
+      "output_tokens": 295
+    },
+    "hy4": {
+      "input_tokens": 830,
+      "cached_tokens": 71500,
+      "output_tokens": 295
+    },
+    "hy4-preview": {
+      "input_tokens": 830,
+      "cached_tokens": 71500,
+      "output_tokens": 295
+    },
+    "kimi-k3": {
+      "input_tokens": 1050,
+      "cached_tokens": 76500,
+      "output_tokens": 300
+    },
+    "kimi-k3.1-pro": {
+      "input_tokens": 1050,
+      "cached_tokens": 76500,
+      "output_tokens": 300
+    },
+    "mimo-v2.6-flash": {
+      "input_tokens": 830,
+      "cached_tokens": 71500,
+      "output_tokens": 295
+    },
+    "mimo-v2.6-pro": {
+      "input_tokens": 790,
+      "cached_tokens": 86000,
+      "output_tokens": 305
+    },
+    "minimax-m3": {
+      "input_tokens": 510,
+      "cached_tokens": 56000,
+      "output_tokens": 190
+    },
+    "minimax-m3.1-flash": {
+      "input_tokens": 500,
+      "cached_tokens": 49400,
+      "output_tokens": 360
+    },
+    "muse-spark-1.2-contributor": {
+      "input_tokens": 620,
+      "cached_tokens": 71400,
+      "output_tokens": 300
+    },
+    "muse-spark-1.3-contributor": {
+      "input_tokens": 620,
+      "cached_tokens": 71400,
+      "output_tokens": 300
+    },
+    "qwen3.7-plus": {
+      "input_tokens": 500,
+      "cached_tokens": 57000,
+      "output_tokens": 190
+    },
+    "qwen3.8-flash": {
+      "input_tokens": 600,
+      "cached_tokens": 58000,
+      "output_tokens": 200
+    },
+    "qwen3.8-max": {
+      "input_tokens": 420,
+      "cached_tokens": 66000,
+      "output_tokens": 200
+    }
+  }
+}

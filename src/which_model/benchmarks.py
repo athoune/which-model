@@ -108,7 +108,7 @@ def _norm_slug(slug: str) -> str:
     """Canonicalise a slug for matching.
 
     Artificial Analysis writes version numbers with dashes (``v4-1``) while
-    the Go docs and models.dev keep the dot (``v4.1``). Comparing on a
+    the Go catalog and models.dev keep the dot (``v4.1``). Comparing on a
     dash-only form lets ``deepseek-v4.1-flash`` match ``deepseek-v4-1-flash``
     instead of silently missing every dotted model.
     """
