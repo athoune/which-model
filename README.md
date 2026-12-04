@@ -7,8 +7,9 @@ actually matter when you pay a flat $10/month:
   task consumes, and how many tasks that buys, *including per-model verbosity*;
 - **coding performance** — benchmark scores for agentic coding work.
 
-Everything is fetched over HTTP and computed locally. **No LLM is called at
-runtime**, so you can refresh as often as you like at zero cost.
+Prices, allowances and capabilities are fetched over HTTP and computed
+locally. **No LLM is called at runtime**, so you can refresh as often as you
+like at zero cost.
 
 ```
 uv sync
@@ -17,62 +18,61 @@ uv run which-model report     # render the dashboard
 ```
 
 ```
-╭────────────────────────────── which-model · OpenCode Go ───────────────────────────────╮
-│ 33 models  ·  29 with benchmark scores  ·  4 searched, no citable source  ·  6         │
-│ awaiting an agent  ·  verbosity baseline 200 output tokens                             │
-╰────────────────────────────────────────────────────────────────────────────────────────╯
-                   Budget: what one task costs inside the Go allowance
-Model                       Allow          $/M  Verb  ¢/task      5h      /mo  coding  src
-★ Muse Spark 1.3 Contribu…     60      0.1/0.2   150   0.03¢  45,317  226,586    75.8  aa
-  Muse Spark 1.2 Contribu…     60      0.1/0.2   150   0.03¢  45,317  226,586    72.2  aa
-  MiMo-V2.6-Flash              60    0.14/0.28   148   0.04¢  30,075  150,376       -  n/a
-  MiMo-V2.5                    60    0.14/0.28   148   0.04¢  30,075  150,376    56.8  aa
-  DeepSeek V4.1 Flash          60     0.15/0.6   155   0.05¢  26,008  130,039       -  aa
-  DeepSeek V4 Flash            30     0.15/0.6   155   0.05¢  13,004   65,020    69.1  aa
-  LongCat-2.0                  60      0.3/1.2   100   0.10¢  11,435   57,176    45.3  aa
-  DeepSeek V4 Flash Visio…     15     0.15/0.6   155   0.05¢   6,502   32,510    65.0  aa
-  GLM-5.3-Flash                60     0.15/0.5   100   0.19¢   6,316   31,579    71.5  aa
-  Qwen3.8 Flash                30    0.15/0.47   100   0.11¢   5,396   26,978       -  n/a
-  Qwen3.7 Plus                 60      0.4/1.6    95   0.28¢   4,310   21,552    55.9  aa
-  Hy3                          60    0.14/0.58   148   0.28¢   4,301   21,507    58.8  aa
-  GPT 6 Luna                   15      0.1/0.5   110   0.07¢   4,225   21,127       -  aa
-  MiniMax M2.7                 60      0.3/1.2    62   0.35¢   3,390   16,949    52.6  aa
-  Qwen3.6 Plus                 60        0.5/3    95   0.37¢   3,270   16,349    54.5  aa
-  MiMo-V2.6-Pro                15   0.435/0.87   152   0.09¢   3,258   16,291       -  aa
-  MiMo-V2.5-Pro                15   0.435/0.87   152   0.09¢   3,258   16,291    60.2  aa
-  MiniMax M3                   60      0.3/1.2    95   0.37¢   3,208   16,038    58.6  aa
-  GPT 5.6 Luna                 15      0.2/1.2   110   0.15¢   2,049   10,246    71.4  aa
-  Hy4 preview                  30  0.834/2.501   148   0.44¢   1,353    6,767       -  n/a
-  Kimi K2.6                    60       0.95/4   100   1.04¢   1,151    5,755    61.8  aa
-  DeepSeek V4 Pro              15    0.66/1.98   145   0.29¢   1,044    5,221    68.8  aa
-  Kimi K2.7 Code               60       0.95/4   100   1.21¢     994    4,968    60.8  aa
-  GLM-5.2                      60      1.4/4.4    75   1.52¢     792    3,958    68.8  aa
-  GLM-5.1                      60      1.4/4.4    75   1.52¢     792    3,958    55.8  aa
-  GLM-5.3                      15      1.4/4.4    75   1.52¢     198      989    74.8  aa
-  Grok 4.7                     15          2/6    60   1.77¢     169      845       -  aa
-★ Grok 4.6                     15          2/6    60   1.77¢     169      845    76.8  aa
-  Qwen3.7 Max                  30      2.5/7.5   100   3.55¢     169      844    66.0  aa
-  Qwen3.8 Max                  15          2/6   100   1.85¢     162      809    76.2  aa
-  Kimi K3                      15         3/15   150   3.06¢      98      490    76.2  aa
-  MiniMax M2.5                 60      0.3/1.2     -       -       -        -       -  aa
-  Space Bunny Free          unlim          0/0     -       -       ∞        ∞       -  n/a
-╭──────────────────────────────────────── Legend ────────────────────────────────────────╮
-│ ★  Pareto frontier: no other model is both cheaper AND better scored                   │
-│                                                                                        │
-│ Model   model name; a ★ prefix marks the Pareto frontier (see above)                   │
-│ Allow   monthly included usage for that model, in dollars: $15, $30, $60 or unlimited  │
-│ $/M     token price per million tokens, input / output                                 │
-│ Verb    verbosity index: 100 = median output length across models                      │
-│ ¢/task  cost of ONE task, counted in allowance cents — not money you pay               │
-│ 5h      tasks that fit in the 5-hour window (20% of the allowance)                     │
-│ /mo     tasks that fit in the monthly window (100% of the allowance)                   │
-│ coding  benchmark score, 0-100. '-' = not resolved yet                                 │
-│ src     where the score comes from: see the source legend below                        │
-│                                                                                        │
-│ source: aa = Artificial Analysis · seed = curated seed · override = human/agent · n/a  │
-│ = searched, nothing citable · mixed = several of these                                 │
-│ verbosity baseline: 100 on the index = 200 output tokens per task                      │
-╰────────────────────────────────────────────────────────────────────────────────────────╯
+╭──────────────────────────────── which-model · OpenCode Go ─────────────────────────────────╮
+│ 31 models  ·  19 with benchmark scores  ·  2 searched, no citable source  ·  29 awaiting   │
+│ an agent  ·  verbosity baseline 292 output tokens                                          │
+╰────────────────────────────────────────────────────────────────────────────────────────────╯
+                    Budget: what one task costs inside the Go allowance
+Model                       Allow          $/M  Verb  ¢/task      5h      /mo  score  src
+  Muse Spark 1.2 Contribu…     60      0.1/0.2   103   0.03¢  45,317  226,586      -  —
+★ Muse Spark 1.3 Contribu…     60      0.1/0.2   103   0.03¢  45,317  226,586   37.0  aa
+  DeepSeek V4.1 Flash 1017    100     0.15/0.6   106   0.05¢  43,346  216,732   32.0  aa
+  MiMo-V2.6-Flash              60    0.14/0.28   101   0.04¢  30,075  150,376   27.0  mixed
+  GLM-5.3-Flash                60     0.15/0.5    68   0.19¢   6,316   31,579   28.0  aa
+  Qwen3.8 Flash                30    0.15/0.47    68   0.11¢   5,396   26,978      -  n/a
+  Qwen3.7 Plus                 60      0.4/1.6    65   0.28¢   4,310   21,552      -  —
+  Hy3                          60    0.14/0.58   101   0.28¢   4,301   21,507      -  —
+  GPT-6 Luna                   15      0.1/0.5    75   0.07¢   4,225   21,127   28.0  aa
+  MiniMax M3.1 Flash           20     0.15/0.6   123   0.10¢   3,876   19,380   29.0  aa
+  Claude Haiku 5.5             15      0.1/0.5    82   0.08¢   3,846   19,231   37.0  aa
+  MiMo-V2.6-Pro                15   0.435/0.87   104   0.09¢   3,258   16,291   30.0  aa
+  MiniMax-M3                   60      0.3/1.2    65   0.37¢   3,208   16,038   19.0  aa
+  Hy4                          60  0.834/2.501   101   0.44¢   2,707   13,535      -  —
+  GLM-5.3                     200      1.4/4.4    51   1.52¢   2,639   13,193   32.0  aa
+  GPT-5.6 Luna                 15      0.2/1.2    75   0.15¢   2,049   10,246   24.0  aa
+  Hy4 preview                  30  0.834/2.501   101   0.44¢   1,353    6,767      -  n/a
+  DeepSeek V4 Pro              15    0.66/1.98    99   0.29¢   1,044    5,221   23.0  aa
+★ Kimi K3.1 Pro                60         2/10   103   2.04¢     588    2,941   47.0  aa
+  Grok 4.7                     15          2/6    41   1.77¢     169      845   35.0  aa
+  Qwen3.8 Max                  15          2/6    68   1.85¢     162      809   34.0  aa
+  Kimi K3                      15         3/15   103   3.06¢      98      490      -  —
+  Iceman Contributor Free   unlim          0/0     -       -       ∞        ∞      -  —
+  Gemini 4 Argon               15         4/20     -       -       -        -   51.0  aa
+  Qwen4 Max                    15      1.5/4.5     -       -       -        -   43.0  aa
+  LongCat-2.5                  60      0.3/1.2     -       -       -        -      -  —
+  Step 5                       15        1/2.7     -       -       -        -   40.0  aa
+  Hy4 flash                   100   0.07/0.281     -       -       -        -      -  —
+  Beam Contributor          unlim          0/0     -       -       ∞        ∞      -  —
+  GLM-5.4                      15      1.4/4.4     -       -       -        -   42.0  aa
+  MiniMax M4                   15      0.8/3.1     -       -       -        -      -  —
+╭────────────────────────────────────────── Legend ──────────────────────────────────────────╮
+│ ★  Pareto frontier: no other model is both cheaper AND better scored                       │
+│                                                                                            │
+│ Model   model name; a ★ prefix marks the Pareto frontier (see above)                       │
+│ Allow   monthly included usage for that model, in dollars, or unlimited                    │
+│ $/M     token price per million tokens, input / output                                     │
+│ Verb    verbosity index: 100 = median output length across models                          │
+│ ¢/task  cost of ONE task, counted in allowance cents — not money you pay                   │
+│ 5h      tasks that fit in the 5-hour window (20% of the allowance)                         │
+│ /mo     tasks that fit in the monthly window (100% of the allowance)                       │
+│ score   benchmark score, 0-100: coding when available, otherwise general intelligence. '-' │
+│ = not resolved                                                                             │
+│ src     where the score comes from: see the source legend below                            │
+│                                                                                            │
+│ source: aa = Artificial Analysis · seed = curated seed · override = human/agent · n/a =    │
+│ searched, nothing citable · mixed = several of these                                       │
+│ verbosity baseline: 100 on the index = 292 output tokens per task                          │
+╰────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
 
 ## Views
@@ -94,8 +94,8 @@ cache TTL), `--width N` (force output width).
 
 ## Why "price" needed a correction
 
-Under OpenCode Go you do **not** pay per token. The per-token prices in the
-docs only decrement a per-model **monthly allowance** ($15 / $30 / $60 /
+Under OpenCode Go you do **not** pay per token. The published per-token
+prices only decrement a per-model **monthly allowance** ($15 to $200, or
 unlimited). The metric that matters is therefore:
 
 ```
@@ -104,16 +104,18 @@ tasks_per_month = monthly_limit / cost_per_task
 tasks_5h        = 0.20 × tasks_per_month      # 5h is usually the binding window
 ```
 
-This formula is verified against the docs' own *estimated requests* table:
-27 of 31 published rows reproduce within 0.5 %. The four exceptions are
-recorded in `KNOWN_DOC_INCONSISTENCIES` (`tests/test_docs.py`) because the
-page contradicts itself — its stated token profile does not yield its own
-published request count. The test asserts those deltas do not drift.
+The formula is the one OpenCode used for its former *estimated requests*
+table: before that table was removed, 27 of 31 published rows reproduced
+within 0.5 %. The four exceptions were the page contradicting itself, not a
+formula error.
 
 ## Verbosity: measured, not guessed
 
-Each model's per-request token counts come straight from the docs, and the
-`output` count is the verbosity signal. The dashboard normalises it into an
+Each model's per-request token counts come from `data/token-profiles.json`,
+the last values OpenCode published before it dropped the estimated-requests
+table. A model with no published profile shows `-` in the budget columns;
+no profile is inferred from a sibling model. The `output` count is the
+verbosity signal. The dashboard normalises it into an
 index (100 = median output length) and shows a **sensitivity bar**: the cost
 if that model were twice as chatty.
 
@@ -126,7 +128,8 @@ model, so "verbose" and "expensive" are never conflated.
 
 | Data | Source | Notes |
 | --- | --- | --- |
-| Prices, allowances, tiers, verbosity | `go.mdx` in the opencode repo | only source for monthly limits and peak/off-peak |
+| Prices, allowances, context tiers | `https://opencode.ai/inference/go/v1/models` | public, no key; peak/off-peak multipliers included |
+| Per-request token profiles | `data/token-profiles.json` | last values OpenCode published; nothing is inferred |
 | Capabilities, context, modalities | `models.dev/api.json` | **zero benchmark data** in the whole DB |
 | What is actually served | `https://opencode.ai/zen/go/v1/models` | no prices; disagreements are reported |
 | Coding scores | Artificial Analysis (optional) + curated seed | never inferred |
@@ -188,7 +191,7 @@ is worse than useless**. Matching is deliberately strict — an alias
 (`data/aliases.json`), an exact id, or an unambiguous creator-prefixed slug.
 There is no fuzzy matching, so `GLM-5.3` can never inherit `GLM-5.3-Flash`
 scores. Slugs are compared with dots and dashes folded together, because AA
-writes `glm-5-3-flash` where the docs write `glm-5.3-flash`; without that,
+writes `glm-5-3-flash` where the model list writes `glm-5.3-flash`; without that,
 every dotted model would be missed and re-requested needlessly.
 
 ## Artificial Analysis

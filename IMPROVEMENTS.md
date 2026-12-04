@@ -5,6 +5,15 @@ Items marked `[DONE]` have already been addressed.
 
 ## User-visible correctness
 
+- [DONE] **Refresh after OpenCode rewrote the Go docs.** (Fixed: the site V2
+  rewrite removed the pricing, estimated-requests, endpoint and privacy tables
+  from `go.mdx`, so `refresh` died with `pricing table not found`. Prices,
+  allowances, context tiers, peak multipliers and privacy flags now come from
+  the public `https://opencode.ai/inference/go/v1/models` list. The per-request
+  token profiles OpenCode stopped publishing are carried in
+  `data/token-profiles.json`; a model without one shows `-` instead of
+  inheriting a sibling's verbosity.)
+
 - [DONE] **Keep the Pareto frontier alive when `coding` is unresolved.** (Fixed:
   Artificial Analysis returned `coding: null` and `agentic: null` for every
   model while still publishing `intelligence`, so the frontier, tiers and the
@@ -82,8 +91,8 @@ Items marked `[DONE]` have already been addressed.
   A transient failure currently falls back to stale cache or crashes. Add retries
   via an `httpx` transport or `tenacity`.
 
-- [ ] **Fetch sources in parallel.** The docs, `models.dev` and `zen` endpoints
-  are fetched sequentially (`pipeline.py`). Use `httpx.AsyncClient` to run them
+- [ ] **Fetch sources in parallel.** The Go catalog, `models.dev` and `zen`
+  endpoints are fetched sequentially (`pipeline.py`). Use `httpx.AsyncClient` to run them
   concurrently.
 
 - [ ] **Support conditional HTTP requests.** The cache only uses TTL. Add
@@ -129,7 +138,7 @@ Items marked `[DONE]` have already been addressed.
   include `cache_write_usd` in `cost_per_request`.
 
 - [ ] **Expose provenance disagreements more prominently.** Models served but
-  undocumented, or in docs but not served, are reported in the provenance view.
+  unlisted, or listed but not served, are reported in the provenance view.
   Consider a non-zero exit code for `check` when structural mismatches exist.
 
 - [ ] **Trend dashboards.** Plot cost-per-task or coding-score evolution over
